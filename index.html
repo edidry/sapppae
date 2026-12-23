@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#1677E5">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -266,12 +267,36 @@
       font-size: 0.78rem;
     }
 
+    .photo-error-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px;
+      text-align: center;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 2;
+    }
+
+    .photo-error-state a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
     .photo-overlay-actions {
       position: absolute;
       bottom: 10px;
       right: 10px;
       display: flex;
       gap: 8px;
+      z-index: 4;
     }
 
     .photo-mini-btn {
@@ -777,11 +802,51 @@
       cursor: pointer;
     }
 
-    .item-photo-wrap img {
+    .item-photo-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      position: relative;
+      z-index: 2;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .item-photo-img.is-loading {
+      opacity: 0;
+    }
+
+    .item-photo-loading,
+    .item-photo-error {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.72rem;
+      font-weight: 600;
+      z-index: 1;
+    }
+
+    .item-photo-error {
+      z-index: 3;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .item-photo-open-link {
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: underline;
+      padding: 2px 6px;
+      border-radius: 6px;
     }
 
     .item-no-photo {
@@ -1253,7 +1318,15 @@
                   <span>Tomar foto</span>
                   <small>Opcional · Se comprime sola</small>
                 </div>
-                <img id="photoPreview" class="hidden" alt="Vista previa de la pieza">
+                <img id="photoPreview" class="hidden" referrerpolicy="no-referrer" alt="Vista previa de la pieza">
+                <div class="photo-error-state hidden" id="photoErrorState">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <line x1="2" y1="2" x2="22" y2="22"/>
+                  </svg>
+                  <span>No se pudo mostrar la vista previa</span>
+                  <a id="photoErrorLink" class="hidden" target="_blank" rel="noopener noreferrer">Abrir foto en Drive</a>
+                </div>
                 <div class="photo-overlay-actions hidden" id="photoOverlay">
                   <button type="button" class="photo-mini-btn" id="btnRetake">Cambiar</button>
                   <button type="button" class="photo-mini-btn danger" id="btnRemovePhoto">Quitar</button>
@@ -1525,6 +1598,38 @@
         }
       }
 
+      // Google Drive photo URL helpers (display-only; never mutate item.foto)
+      function extractDriveId(rawUrl) {
+        const url = String(rawUrl || "").trim();
+        if (!url || url.startsWith("data:")) return null;
+        const m1 = url.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+        if (m1) return m1[1];
+        const m2 = url.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/);
+        if (m2) return m2[1];
+        const m3 = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+        if (m3 && /drive\.google\.com/i.test(url)) return m3[1];
+        return null;
+      }
+
+      function getPhotoCandidates(rawUrl) {
+        const url = String(rawUrl || "").trim();
+        if (!url) return [];
+        const id = extractDriveId(url);
+        if (!id) return [url];
+        const list = [
+          `https://lh3.googleusercontent.com/d/${id}=w640`,
+          `https://drive.google.com/thumbnail?id=${id}&sz=w640`,
+          `https://drive.google.com/uc?export=view&id=${id}`
+        ];
+        return Array.from(new Set(list));
+      }
+
+      function snapshotItems(list) {
+        return JSON.stringify(list.map((i) => [
+          i.uid, i.id, i.fecha, i.nombre, i.categoria, i.estado, i.cantidad, i.notas, i.foto
+        ]));
+      }
+
       // Safe storage helper (works even if phone viewer restricts localStorage)
       let memoryStore = null;
       let storageAvailable = true;
@@ -1643,6 +1748,8 @@
       let searchQuery = "";
       let toastTimer = null;
       let confirmCallback = null;
+      let previewCandidates = [];
+      let previewCandidateIdx = 0;
 
       // DOM refs
       const brandHome = document.getElementById("brandHome");
@@ -1659,6 +1766,8 @@
       const photoBox = document.getElementById("photoBox");
       const photoPlaceholder = document.getElementById("photoPlaceholder");
       const photoPreview = document.getElementById("photoPreview");
+      const photoErrorState = document.getElementById("photoErrorState");
+      const photoErrorLink = document.getElementById("photoErrorLink");
       const photoOverlay = document.getElementById("photoOverlay");
       const btnRetake = document.getElementById("btnRetake");
       const btnRemovePhoto = document.getElementById("btnRemovePhoto");
@@ -1675,7 +1784,6 @@
       const qtyMinus = document.getElementById("qtyMinus");
       const qtyPlus = document.getElementById("qtyPlus");
       const inputNotes = document.getElementById("inputNotes");
-
 
       const addActions = document.getElementById("addActions");
       const btnSaveExit = document.getElementById("btnSaveExit");
@@ -1905,15 +2013,56 @@
         reader.readAsDataURL(file);
       }
 
+      function resetPhotoErrorUI() {
+        photoErrorState.classList.add("hidden");
+        photoErrorLink.classList.add("hidden");
+        photoErrorLink.removeAttribute("href");
+      }
+
+      function applyPreviewCandidate() {
+        if (previewCandidateIdx >= previewCandidates.length) {
+          photoPreview.classList.add("hidden");
+          photoErrorState.classList.remove("hidden");
+          const driveId = extractDriveId(formPhotoData);
+          if (driveId) {
+            photoErrorLink.href = `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/view`;
+            photoErrorLink.classList.remove("hidden");
+          } else {
+            photoErrorLink.classList.add("hidden");
+          }
+          return;
+        }
+        resetPhotoErrorUI();
+        photoPreview.referrerPolicy = "no-referrer";
+        photoPreview.classList.remove("hidden");
+        photoPreview.src = previewCandidates[previewCandidateIdx];
+      }
+
+      photoPreview.addEventListener("error", () => {
+        if (!formPhotoData) return;
+        previewCandidateIdx += 1;
+        applyPreviewCandidate();
+      });
+
+      photoPreview.addEventListener("load", () => {
+        if (!formPhotoData) return;
+        resetPhotoErrorUI();
+        photoPreview.classList.remove("hidden");
+      });
+
       function updatePhotoUI() {
+        resetPhotoErrorUI();
+        photoPreview.removeAttribute("src");
         if (formPhotoData) {
-          photoPreview.src = formPhotoData;
-          photoPreview.classList.remove("hidden");
+          previewCandidates = getPhotoCandidates(formPhotoData);
+          previewCandidateIdx = 0;
           photoPlaceholder.classList.add("hidden");
           photoOverlay.classList.remove("hidden");
           photoBox.classList.add("has-photo");
+          applyPreviewCandidate();
         } else {
-          photoPreview.removeAttribute("src");
+          previewCandidates = [];
+          previewCandidateIdx = 0;
           photoPreview.classList.add("hidden");
           photoPlaceholder.classList.remove("hidden");
           photoOverlay.classList.add("hidden");
@@ -1922,7 +2071,7 @@
       }
 
       photoBox.addEventListener("click", (e) => {
-        if (e.target.closest("#photoOverlay")) return;
+        if (e.target.closest("#photoOverlay") || e.target.closest("a")) return;
         inputCamera.value = "";
         inputCamera.click();
       });
@@ -2129,7 +2278,6 @@
         items.unshift(newItem);
         const ok = saveItems(items);
         if (!ok) {
-          // If quota exceeded with photo, try saving again warning user
           items.shift();
           return;
         }
@@ -2247,6 +2395,49 @@
         });
       }
 
+      // Capture-phase image load & fallback retry listeners
+      itemsGrid.addEventListener("load", (e) => {
+        const img = e.target;
+        if (!img || img.tagName !== "IMG" || !img.classList.contains("item-photo-img")) return;
+        img.classList.remove("is-loading");
+        const wrap = img.closest(".item-photo-wrap");
+        if (wrap) {
+          const loader = wrap.querySelector(".item-photo-loading");
+          if (loader) loader.remove();
+        }
+      }, true);
+
+      itemsGrid.addEventListener("error", (e) => {
+        const img = e.target;
+        if (!img || img.tagName !== "IMG" || !img.classList.contains("item-photo-img")) return;
+        const remaining = (img.dataset.fallbacks || "").split("|").filter(Boolean);
+        if (remaining.length > 0) {
+          img.dataset.fallbacks = remaining.slice(1).join("|");
+          img.referrerPolicy = "no-referrer";
+          img.src = remaining[0];
+          return;
+        }
+        const wrap = img.closest(".item-photo-wrap");
+        if (!wrap) return;
+        const loader = wrap.querySelector(".item-photo-loading");
+        if (loader) loader.remove();
+        img.classList.add("hidden");
+        if (!wrap.querySelector(".item-photo-error")) {
+          const driveId = img.dataset.driveId || "";
+          const errDiv = document.createElement("div");
+          errDiv.className = "item-photo-error";
+          errDiv.innerHTML = `
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <line x1="2" y1="2" x2="22" y2="22"/>
+            </svg>
+            <span>No cargó la foto</span>
+            ${driveId ? `<a class="item-photo-open-link js-open-drive" href="https://drive.google.com/file/d/${encodeURIComponent(driveId)}/view" target="_blank" rel="noopener noreferrer">Abrir en Drive</a>` : ""}
+          `;
+          wrap.appendChild(errDiv);
+        }
+      }, true);
+
       function renderCatalog() {
         const filtered = getFilteredItems();
         const totalUnits = filtered.reduce((acc, it) => acc + (Number(it.cantidad) || 0), 0);
@@ -2275,15 +2466,25 @@
         itemsGrid.innerHTML = filtered.map((it) => {
           const qty = Number(it.cantidad) || 0;
           const unit = qty === 1 ? "pza" : "pzas";
-          const imgHtml = it.foto
-            ? `<img src="${escapeHtml(it.foto)}" alt="${escapeHtml(it.nombre)}" loading="lazy">`
-            : `<div class="item-no-photo">
+          const candidates = getPhotoCandidates(it.foto);
+          let imgHtml;
+          if (candidates.length > 0) {
+            const isDataUrl = candidates[0].startsWith("data:");
+            const driveId = extractDriveId(it.foto);
+            const fallbacks = candidates.slice(1).join("|");
+            imgHtml = `
+              ${isDataUrl ? "" : `<div class="item-photo-loading">Cargando foto…</div>`}
+              <img class="item-photo-img${isDataUrl ? "" : " is-loading"}" referrerpolicy="no-referrer" decoding="async" src="${escapeHtml(candidates[0])}" data-fallbacks="${escapeHtml(fallbacks)}"${driveId ? ` data-drive-id="${escapeHtml(driveId)}"` : ""} alt="${escapeHtml(it.nombre)}">
+            `;
+          } else {
+            imgHtml = `<div class="item-no-photo">
                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                    <circle cx="12" cy="13" r="4"/>
                  </svg>
                  <span>Sin foto</span>
                </div>`;
+          }
           const noteHtml = it.notas
             ? `<div class="item-notes" title="${escapeHtml(it.notas)}">${escapeHtml(it.notas)}</div>`
             : "";
@@ -2307,10 +2508,21 @@
             </article>
           `;
         }).join("");
+
+        // Handle cached images that finished instantly
+        itemsGrid.querySelectorAll(".item-photo-img").forEach((img) => {
+          if (img.complete && img.naturalWidth > 0) {
+            img.classList.remove("is-loading");
+            const wrap = img.closest(".item-photo-wrap");
+            const loader = wrap && wrap.querySelector(".item-photo-loading");
+            if (loader) loader.remove();
+          }
+        });
       }
 
       // Grid event delegation
       itemsGrid.addEventListener("click", (e) => {
+        if (e.target.closest(".js-open-drive")) return;
         const card = e.target.closest(".item-card");
         if (!card) return;
         const id = card.dataset.id;
@@ -2472,6 +2684,7 @@
         if (hayPendientes || !silencioso) {
           estado(hayPendientes ? "⏳ Guardando en Drive…" : "🔄 Actualizando lista…", "#fef3c7");
         }
+        const prevSnap = snapshotItems(items);
         try {
           while (borrados.length) {
             await llamar({ borrar: borrados[0] });
@@ -2494,7 +2707,8 @@
           mezclar(remotos && !borrados.length ? remotos : await llamar({}));
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
           updateHeaderCount();
-          if (!viewCatalog.classList.contains("hidden")) renderCatalog();
+          const nextSnap = snapshotItems(items);
+          if (!viewCatalog.classList.contains("hidden") && prevSnap !== nextSnap) renderCatalog();
           const faltan = items.filter((i) => i.pend).length + borrados.length;
           estado(faltan ? "⏳ Faltan " + faltan + " por subir" : "✅ Todo guardado en Drive", faltan ? "#fef3c7" : "#dcfce7");
           if (!savedModal.classList.contains("hidden") && !faltan) {
@@ -2549,8 +2763,17 @@
       // Exportar reporte con fotografías
       document.getElementById("btnExportFotos").addEventListener("click", () => {
         if (!items.length) { showToast("No hay piezas para exportar"); return; }
-        const filas = items.map((i) => `<tr><td>${i.foto ? `<img src="${escapeHtml(i.foto)}" width="160">` : "Sin foto"}</td><td>${escapeHtml(i.id)}<br><b>${escapeHtml(i.nombre)}</b><br>${escapeHtml(i.categoria)}, ${escapeHtml(i.estado)}<br>Cantidad: ${Number(i.cantidad) || 0}<br>${escapeHtml(i.notas)}</td></tr>`).join("");
-        const doc = `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font-family:sans-serif}table{border-collapse:collapse}td{border:1px solid #ccc;padding:8px;vertical-align:top}tr{break-inside:avoid}</style><h2>Inventario Comité de Pozo (${getTodayISO()})</h2><table>${filas}</table>`;
+        const filas = items.map((i) => {
+          const cands = getPhotoCandidates(i.foto);
+          let imgCell = "Sin foto";
+          if (cands.length > 0) {
+            const driveId = extractDriveId(i.foto);
+            const fallbacks = cands.slice(1).join("|");
+            imgCell = `<img referrerpolicy="no-referrer" src="${escapeHtml(cands[0])}" data-fallbacks="${escapeHtml(fallbacks)}"${driveId ? ` data-drive-id="${escapeHtml(driveId)}"` : ""} width="160" alt="${escapeHtml(i.nombre)}">`;
+          }
+          return `<tr><td>${imgCell}</td><td>${escapeHtml(i.id)}<br><b>${escapeHtml(i.nombre)}</b><br>${escapeHtml(i.categoria)}, ${escapeHtml(i.estado)}<br>Cantidad: ${Number(i.cantidad) || 0}<br>${escapeHtml(i.notas)}</td></tr>`;
+        }).join("");
+        const doc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="referrer" content="no-referrer"><title>Inventario Comité de Pozo</title><style>body{font-family:sans-serif}table{border-collapse:collapse}td{border:1px solid #ccc;padding:8px;vertical-align:top}tr{break-inside:avoid}</style></head><body><h2>Inventario Comité de Pozo (${getTodayISO()})</h2><table>${filas}</table><script>document.addEventListener("error",function(ev){var img=ev.target;if(!img||img.tagName!=="IMG")return;var list=(img.dataset.fallbacks||"").split("|").filter(Boolean);if(list.length){img.dataset.fallbacks=list.slice(1).join("|");img.referrerPolicy="no-referrer";img.src=list[0];}else if(img.dataset.driveId){var a=document.createElement("a");a.href="https://drive.google.com/file/d/"+encodeURIComponent(img.dataset.driveId)+"/view";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir foto en Drive";img.replaceWith(a);}},true);<\/script></body></html>`;
         const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
         const a = document.createElement("a");
         a.href = url;
