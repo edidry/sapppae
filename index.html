@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1677E5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Inventario">
+  <title>Inventario de Bodega</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1677e5;
+      --primary-hover: #1262c2;
+      --primary-soft: #e8f2fe;
+      --nuevo-solid: #16b364;
+      --nuevo-soft: #e6f7ee;
+      --nuevo-text: #0f7a44;
+      --bien-solid: #1677e5;
+      --bien-soft: #e8f2fe;
+      --bien-text: #1256a8;
+      --viejo-solid: #ea7c1b;
+      --viejo-soft: #fef1e4;
+      --viejo-text: #b45309;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      min-height: 100%;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-header {
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .btn-header:active {
+      transform: scale(0.97);
+    }
+
+    .btn-header-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(22, 119, 229, 0.28);
+    }
+
+    .btn-header-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-header-ghost {
+      background: #e9eef5;
+      color: #334155;
+      border-color: #dde5ef;
+    }
+
+    .btn-header-ghost:hover {
+      background: #dfe7f1;
+    }
+
+    .badge-count {
+      background: rgba(15, 23, 42, 0.1);
+      color: inherit;
+      font-size: 0.78rem;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-weight: 800;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    /* Form view */
+    .form-card {
+      max-width: 880px;
+      margin: 4px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 16px;
+    }
+
+    .form-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .form-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .form-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    /* Photo picker */
+    .photo-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .photo-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border: 2px dashed var(--border-strong);
+      border-radius: 16px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .photo-box:hover {
+      border-color: var(--primary);
+      background: #f2f7fe;
+    }
+
+    .photo-box.has-photo {
+      border-style: solid;
+      border-color: var(--border);
+      background: #e2e8f0;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1rem;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .photo-placeholder small {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .photo-overlay-actions {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .photo-mini-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      backdrop-filter: blur(4px);
+    }
+
+    .photo-mini-btn.danger {
+      background: rgba(220, 38, 38, 0.9);
+    }
+
+    .gallery-link {
+      align-self: center;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 8px;
+    }
+
+    .gallery-link:hover {
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+
+    /* Fields */
+    .fields-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-error {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #fff;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input::placeholder,
+    .textarea-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .text-input:focus,
+    .textarea-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 119, 229, 0.14);
+    }
+
+    .text-input.invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    .textarea-input {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* Category pills */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-pill {
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: #e8eef5;
+      color: #334155;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .cat-pill:active {
+      transform: scale(0.96);
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(22, 119, 229, 0.28);
+    }
+
+    /* Status buttons */
+    .status-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .status-btn {
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 11px 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .status-btn:active {
+      transform: scale(0.97);
+    }
+
+    .status-btn[data-status="Nuevo"] {
+      background: var(--nuevo-soft);
+      color: var(--nuevo-text);
+    }
+    .status-btn[data-status="Nuevo"].active {
+      background: var(--nuevo-solid);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(22, 179, 100, 0.28);
+    }
+
+    .status-btn[data-status="Bien"] {
+      background: var(--bien-soft);
+      color: var(--bien-text);
+    }
+    .status-btn[data-status="Bien"].active {
+      background: var(--bien-solid);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(22, 119, 229, 0.28);
+    }
+
+    .status-btn[data-status="Viejo"] {
+      background: var(--viejo-soft);
+      color: var(--viejo-text);
+    }
+    .status-btn[data-status="Viejo"].active {
+      background: var(--viejo-solid);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(234, 124, 27, 0.28);
+    }
+
+    /* Quantity stepper (form) */
+    .stepper-lg {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      background: #fff;
+      gap: 10px;
+    }
+
+    .stepper-circle {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .stepper-circle:hover {
+      background: var(--primary-hover);
+    }
+
+    .stepper-circle:active {
+      transform: scale(0.92);
+    }
+
+    .stepper-center {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .qty-input {
+      width: 72px;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      outline: none;
+      padding: 2px 0;
+      -moz-appearance: textfield;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .qty-unit {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .keep-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #475569;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .keep-option input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Form action buttons */
+    .form-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-action {
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary-full {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(22, 119, 229, 0.28);
+    }
+
+    .btn-primary-full:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary-full {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary-full:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-danger-link {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger-link:hover {
+      background: var(--danger-soft);
+    }
+
+    /* Catalog view */
+    .catalog-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 38px 11px 40px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #fff;
+      font-size: 0.96rem;
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 119, 229, 0.14);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      border-radius: 50%;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-row .cat-pill {
+      flex-shrink: 0;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .summary-text strong {
+      color: var(--text);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: #334155;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-tool:hover {
+      background: var(--surface-soft);
+      border-color: #94a3b8;
+    }
+
+    .btn-tool.danger:hover {
+      color: var(--danger);
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .status-filter-select {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: #334155;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Item grid */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 9px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .item-card:hover {
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .item-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 11px;
+      background: #f1f5f9;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .item-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .item-no-photo {
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .item-info {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .item-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .item-cat {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-notes {
+      font-size: 0.73rem;
+      color: #475569;
+      background: var(--surface-soft);
+      border-radius: 7px;
+      padding: 4px 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-badge {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.01em;
+    }
+
+    .status-badge.Nuevo {
+      background: var(--nuevo-soft);
+      color: var(--nuevo-text);
+    }
+    .status-badge.Bien {
+      background: var(--bien-soft);
+      color: var(--bien-text);
+    }
+    .status-badge.Viejo {
+      background: var(--viejo-soft);
+      color: var(--viejo-text);
+    }
+
+    /* Card stepper */
+    .card-stepper {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mini-step-btn {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .mini-step-btn:active {
+      transform: scale(0.9);
+    }
+
+    .mini-step-val {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-state h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 360px;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 80;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .modal-card p {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-modal-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-modal-cancel {
+      background: #f1f5f9;
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preview-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 20px;
+      padding: 0 10px;
+    }
+
+    /* Tablet & Desktop breakpoints */
+    @media (min-width: 680px) {
+      .container {
+        padding: 24px 20px 60px;
+      }
+
+      .form-card {
+        padding: 28px;
+      }
+
+      .form-grid {
+        grid-template-columns: 270px 1fr;
+        gap: 26px;
+        align-items: start;
+      }
+
+      .photo-box {
+        aspect-ratio: 3 / 4;
+      }
+
+      .form-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .items-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .item-card {
+        padding: 14px;
+        gap: 11px;
+      }
+
+      .item-name {
+        font-size: 1rem;
+      }
+
+      .item-cat {
+        font-size: 0.8rem;
+      }
+
+      .status-badge {
+        font-size: 0.76rem;
+        padding: 4px 10px;
+      }
+
+      .mini-step-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 1.25rem;
+      }
+
+      .mini-step-val {
+        font-size: 0.96rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" title="Ir al inventario">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <span class="brand-title">Inventario de Bodega</span>
+      </div>
+
+      <button type="button" class="btn-header btn-header-ghost" id="btnToList">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Ver lista</span>
+        <span class="badge-count" id="headerCount">0</span>
+      </button>
+
+      <button type="button" class="btn-header btn-header-primary hidden" id="btnToAdd">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Agregar</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- VIEW 1: AGREGAR / EDITAR PIEZA -->
+    <section id="viewForm" aria-label="Formulario para agregar pieza">
+      <div class="form-card">
+        <div class="form-head">
+          <div>
+            <h1 class="form-title" id="formTitle">Agregar nueva pieza</h1>
+            <div class="form-subtitle" id="formSubtitle">Captura rápida para iniciar el inventario de bodega</div>
+          </div>
+        </div>
+
+        <form id="itemForm" novalidate>
+          <div class="form-grid">
+            <!-- Photo -->
+            <div class="photo-column">
+              <div class="photo-box" id="photoBox" role="button" tabindex="0" aria-label="Tomar foto de la pieza">
+                <div class="photo-placeholder" id="photoPlaceholder">
+                  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  <span>Tomar foto</span>
+                  <small>Opcional · Se comprime sola</small>
+                </div>
+                <img id="photoPreview" class="hidden" alt="Vista previa de la pieza">
+                <div class="photo-overlay-actions hidden" id="photoOverlay">
+                  <button type="button" class="photo-mini-btn" id="btnRetake">Cambiar</button>
+                  <button type="button" class="photo-mini-btn danger" id="btnRemovePhoto">Quitar</button>
+                </div>
+              </div>
+              <button type="button" class="gallery-link" id="btnGallery">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                Elegir foto de galería
+              </button>
+              <input type="file" id="inputCamera" accept="image/*" capture="environment" class="hidden">
+              <input type="file" id="inputGallery" accept="image/*" class="hidden">
+            </div>
+
+            <!-- Fields -->
+            <div class="fields-column">
+              <div class="field">
+                <label class="field-label" for="inputName">
+                  <span>Nombre de la pieza</span>
+                  <span class="field-error hidden" id="nameError">Escribe un nombre</span>
+                </label>
+                <input
+                  type="text"
+                  id="inputName"
+                  class="text-input"
+                  placeholder="Ej. Codo PVC 2 pulg"
+                  autocomplete="off"
+                  maxlength="80"
+                >
+              </div>
+
+              <div class="field">
+                <span class="field-label">Categoría</span>
+                <div class="pill-group" id="formCategories"></div>
+              </div>
+
+              <div class="field">
+                <span class="field-label">Estado</span>
+                <div class="status-group" id="formStatuses">
+                  <button type="button" class="status-btn active" data-status="Nuevo">Nuevo</button>
+                  <button type="button" class="status-btn" data-status="Bien">Bien</button>
+                  <button type="button" class="status-btn" data-status="Viejo">Viejo</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="inputQty">Cantidad</label>
+                <div class="stepper-lg">
+                  <button type="button" class="stepper-circle" id="qtyMinus" aria-label="Restar una pieza">−</button>
+                  <div class="stepper-center">
+                    <input type="number" id="inputQty" class="qty-input" value="1" min="0" max="99999" inputmode="numeric">
+                    <span class="qty-unit" id="qtyUnit">pza</span>
+                  </div>
+                  <button type="button" class="stepper-circle" id="qtyPlus" aria-label="Sumar una pieza">+</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="inputNotes">Notas</label>
+                <textarea id="inputNotes" class="textarea-input" placeholder="Detalle opcional (medida, marca, ubicación o condición)" maxlength="240"></textarea>
+              </div>
+
+              <label class="keep-option" id="keepOptionWrap">
+                <input type="checkbox" id="chkKeepSame">
+                <span>Mantener foto y nombre al guardar (útil si tienes piezas iguales en otro estado)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-actions" id="addActions">
+            <button type="button" class="btn-action btn-secondary-full" id="btnSaveExit">Guardar y salir</button>
+            <button type="button" class="btn-action btn-primary-full" id="btnSaveMore">Guardar y agregar otra</button>
+          </div>
+
+          <div class="form-actions hidden" id="editActions">
+            <button type="button" class="btn-action btn-secondary-full" id="btnCancelEdit">Cancelar</button>
+            <button type="button" class="btn-action btn-primary-full" id="btnSaveEdit">Guardar cambios</button>
+          </div>
+
+          <div style="text-align:center;" class="hidden" id="deleteWrap">
+            <button type="button" class="btn-danger-link" id="btnDeleteItem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6"/>
+                <path d="M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+              </svg>
+              Eliminar esta pieza
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <p class="preview-note">Conectado a Google Sheets y Drive: tus piezas y fotos se sincronizan automáticamente.</p>
+    </section>
+
+    <!-- VIEW 2: CATÁLOGO DE INVENTARIO -->
+    <section id="viewCatalog" class="hidden" aria-label="Lista de inventario">
+      <div class="catalog-controls">
+        <div class="search-wrap">
+          <span class="search-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <input type="search" id="searchInput" class="search-input" placeholder="Buscar por nombre o nota...">
+          <button type="button" class="search-clear hidden" id="searchClear" aria-label="Limpiar búsqueda">×</button>
+        </div>
+
+        <div class="filter-row" id="filterCategories"></div>
+
+        <div class="toolbar-row">
+          <div class="summary-text" id="summaryText">0 registros · 0 pzas</div>
+          <div class="toolbar-actions">
+            <select id="filterStatus" class="status-filter-select" aria-label="Filtrar por estado">
+              <option value="Todos">Estado: Todos</option>
+              <option value="Nuevo">Solo Nuevo</option>
+              <option value="Bien">Solo Bien</option>
+              <option value="Viejo">Solo Viejo</option>
+            </select>
+            <button type="button" class="btn-tool" id="btnExportCsv" title="Descargar tabla para Excel o Google Sheets">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Sin fotos
+            </button>
+            <button type="button" class="btn-tool" id="btnExportFotos">Con fotos</button>
+            <button type="button" class="btn-tool danger hidden" id="btnClearAll">Vaciar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="items-grid" id="itemsGrid"></div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <h2 id="emptyTitle">Aún no hay piezas registradas</h2>
+        <p id="emptyDesc">Empieza capturando tu primera pieza desde la bodega, o carga unos ejemplos solo para probar cómo se ve la lista.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn-action btn-primary-full" id="btnEmptyAdd">+ Agregar primera pieza</button>
+          <button type="button" class="btn-action btn-secondary-full" id="btnLoadSamples">Cargar 6 ejemplos</button>
+        </div>
+      </div>
+
+      <p class="preview-note">Toca la foto o el nombre de cualquier tarjeta para editarla o borrarla.</p>
+    </section>
+
+  </main>
+
+  <div id="syncEstado" role="status" style="position:sticky;bottom:0;z-index:50;text-align:center;font-weight:700;font-size:.85rem;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#fef3c7"></div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle">¿Confirmar acción?</h3>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" id="confirmCancel">Cancelar</button>
+        <button type="button" class="btn-modal-danger" id="confirmOk">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "inventario_bodega_pozo_v1";
+      const CATEGORIES = [
+        "Herramienta pesada",
+        "Mantenimiento",
+        "Medidores",
+        "Tuberías",
+        "Consumibles"
+      ];
+
+      // Safe storage helper (works even if phone viewer restricts localStorage)
+      let memoryStore = null;
+      let storageAvailable = true;
+      function loadItems() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          storageAvailable = false;
+          return memoryStore ? memoryStore.slice() : [];
+        }
+      }
+      function saveItems(list) {
+        marcarCambios(list);
+        memoryStore = list.slice();
+        if (!storageAvailable) return true;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          return true;
+        } catch (err) {
+          showToast("Memoria llena en este navegador; reduce o quita alguna foto.");
+          return false;
+        }
+      }
+
+      // Inline SVG sample images (works offline with zero external requests)
+      function svgThumb(bg, content) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180"><rect width="240" height="180" fill="${bg}"/>${content}</svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      function buildSamples() {
+        const today = getTodayISO();
+        return [
+          {
+            id: "INV-001", fecha: today, nombre: "Tambo de cloro",
+            categoria: "Consumibles", estado: "Nuevo", cantidad: 3,
+            notas: "Tapa hermética azul",
+            foto: svgThumb("#eef5ff",
+              `<rect x="86" y="40" width="68" height="106" rx="14" fill="#1d6fe8"/>
+               <rect x="82" y="42" width="76" height="12" rx="6" fill="#0f4eb3"/>
+               <rect x="82" y="132" width="76" height="10" rx="5" fill="#0f4eb3"/>
+               <rect x="84" y="72" width="72" height="5" fill="#60a5fa" opacity="0.7"/>
+               <rect x="84" y="106" width="72" height="5" fill="#60a5fa" opacity="0.7"/>
+               <rect x="104" y="28" width="32" height="14" rx="4" fill="#0f4eb3"/>`)
+          },
+          {
+            id: "INV-002", fecha: today, nombre: "Llave Stilson",
+            categoria: "Herramienta pesada", estado: "Bien", cantidad: 2,
+            notas: "18 pulgadas",
+            foto: svgThumb("#f8fafc",
+              `<g transform="rotate(-35 120 92)">
+                 <rect x="44" y="80" width="122" height="22" rx="8" fill="#dc2626"/>
+                 <rect x="138" y="66" width="44" height="16" rx="4" fill="#475569"/>
+                 <rect x="150" y="96" width="30" height="14" rx="4" fill="#334155"/>
+                 <rect x="128" y="78" width="18" height="26" rx="3" fill="#94a3b8"/>
+                 <circle cx="58" cy="91" r="4" fill="#f8fafc"/>
+               </g>`)
+          },
+          {
+            id: "INV-003", fecha: today, nombre: "Codos PVC 2 pulg",
+            categoria: "Tuberías", estado: "Nuevo", cantidad: 15,
+            notas: "Hidráulico cédula 40",
+            foto: svgThumb("#f1f5f9",
+              `<path d="M68 128 V86 a22 22 0 0 1 22-22 h42" fill="none" stroke="#e2e8f0" stroke-width="34" stroke-linecap="round"/>
+               <path d="M68 128 V86 a22 22 0 0 1 22-22 h42" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+               <ellipse cx="136" cy="64" rx="8" ry="16" fill="#cbd5e1"/>
+               <ellipse cx="68" cy="130" rx="16" ry="8" fill="#cbd5e1"/>
+               <path d="M120 132 h34 a18 18 0 0 0 18-18 V86" fill="none" stroke="#cbd5e1" stroke-width="26" stroke-linecap="round"/>
+               <path d="M120 132 h34 a18 18 0 0 0 18-18 V86" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round"/>`)
+          },
+          {
+            id: "INV-004", fecha: today, nombre: "Válvula de medidor",
+            categoria: "Medidores", estado: "Bien", cantidad: 8,
+            notas: "Bronce 1/2 pulg",
+            foto: svgThumb("#fdf8ee",
+              `<rect x="66" y="78" width="108" height="28" rx="6" fill="#c28e3a"/>
+               <rect x="96" y="66" width="48" height="52" rx="10" fill="#d9a441"/>
+               <rect x="112" y="42" width="16" height="26" fill="#9a6b24"/>
+               <rect x="88" y="34" width="64" height="12" rx="6" fill="#b47e2c"/>
+               <rect x="58" y="72" width="14" height="40" rx="3" fill="#9a6b24"/>
+               <rect x="168" y="72" width="14" height="40" rx="3" fill="#9a6b24"/>`)
+          },
+          {
+            id: "INV-005", fecha: today, nombre: "Manguera",
+            categoria: "Tuberías", estado: "Viejo", cantidad: 4,
+            notas: "Uso rudo 15 m aprox",
+            foto: svgThumb("#eef7f1",
+              `<circle cx="120" cy="92" r="52" fill="none" stroke="#15803d" stroke-width="14"/>
+               <circle cx="120" cy="92" r="37" fill="none" stroke="#16a34a" stroke-width="12"/>
+               <circle cx="120" cy="92" r="23" fill="none" stroke="#22c55e" stroke-width="10"/>
+               <rect x="150" y="130" width="22" height="12" rx="3" fill="#ca8a04"/>`)
+          },
+          {
+            id: "INV-006", fecha: today, nombre: "Trapeador",
+            categoria: "Consumibles", estado: "Viejo", cantidad: 2,
+            notas: "Hilaza algodón",
+            foto: svgThumb("#f8fafc",
+              `<rect x="114" y="22" width="10" height="84" rx="5" fill="#c28e54" transform="rotate(14 119 64)"/>
+               <path d="M84 102 C78 134, 70 150, 74 156 C86 160, 102 146, 108 158 C122 152, 134 158, 142 150 C148 136, 130 112, 124 98 Z" fill="#e7e1d3" stroke="#cfc6b3" stroke-width="2"/>
+               <rect x="86" y="96" width="44" height="10" rx="4" fill="#94a3b8"/>`)
+          }
+        ];
+      }
+
+      // App state
+      let items = loadItems();
+      let editingId = null;
+      let formCategory = "Tuberías";
+      let formStatus = "Nuevo";
+      let formPhotoData = "";
+      let activeFilterCat = "Todo";
+      let activeFilterStatus = "Todos";
+      let searchQuery = "";
+      let toastTimer = null;
+      let confirmCallback = null;
+
+      // DOM refs
+      const brandHome = document.getElementById("brandHome");
+      const btnToList = document.getElementById("btnToList");
+      const btnToAdd = document.getElementById("btnToAdd");
+      const headerCount = document.getElementById("headerCount");
+
+      const viewForm = document.getElementById("viewForm");
+      const viewCatalog = document.getElementById("viewCatalog");
+
+      const formTitle = document.getElementById("formTitle");
+      const formSubtitle = document.getElementById("formSubtitle");
+      const itemForm = document.getElementById("itemForm");
+      const photoBox = document.getElementById("photoBox");
+      const photoPlaceholder = document.getElementById("photoPlaceholder");
+      const photoPreview = document.getElementById("photoPreview");
+      const photoOverlay = document.getElementById("photoOverlay");
+      const btnRetake = document.getElementById("btnRetake");
+      const btnRemovePhoto = document.getElementById("btnRemovePhoto");
+      const btnGallery = document.getElementById("btnGallery");
+      const inputCamera = document.getElementById("inputCamera");
+      const inputGallery = document.getElementById("inputGallery");
+
+      const inputName = document.getElementById("inputName");
+      const nameError = document.getElementById("nameError");
+      const formCategoriesEl = document.getElementById("formCategories");
+      const formStatusesEl = document.getElementById("formStatuses");
+      const inputQty = document.getElementById("inputQty");
+      const qtyUnit = document.getElementById("qtyUnit");
+      const qtyMinus = document.getElementById("qtyMinus");
+      const qtyPlus = document.getElementById("qtyPlus");
+      const inputNotes = document.getElementById("inputNotes");
+      const keepOptionWrap = document.getElementById("keepOptionWrap");
+      const chkKeepSame = document.getElementById("chkKeepSame");
+
+      const addActions = document.getElementById("addActions");
+      const btnSaveExit = document.getElementById("btnSaveExit");
+      const btnSaveMore = document.getElementById("btnSaveMore");
+      const editActions = document.getElementById("editActions");
+      const btnCancelEdit = document.getElementById("btnCancelEdit");
+      const btnSaveEdit = document.getElementById("btnSaveEdit");
+      const deleteWrap = document.getElementById("deleteWrap");
+      const btnDeleteItem = document.getElementById("btnDeleteItem");
+
+      const searchInput = document.getElementById("searchInput");
+      const searchClear = document.getElementById("searchClear");
+      const filterCategoriesEl = document.getElementById("filterCategories");
+      const filterStatusEl = document.getElementById("filterStatus");
+      const summaryText = document.getElementById("summaryText");
+      const btnExportCsv = document.getElementById("btnExportCsv");
+      const btnClearAll = document.getElementById("btnClearAll");
+      const itemsGrid = document.getElementById("itemsGrid");
+      const emptyState = document.getElementById("emptyState");
+      const emptyTitle = document.getElementById("emptyTitle");
+      const emptyDesc = document.getElementById("emptyDesc");
+      const btnEmptyAdd = document.getElementById("btnEmptyAdd");
+      const btnLoadSamples = document.getElementById("btnLoadSamples");
+
+      const toastEl = document.getElementById("toast");
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmTitle = document.getElementById("confirmTitle");
+      const confirmMessage = document.getElementById("confirmMessage");
+      const confirmCancel = document.getElementById("confirmCancel");
+      const confirmOk = document.getElementById("confirmOk");
+
+      // Utilities
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getTodayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function nextId() {
+        let maxNum = 0;
+        for (const it of items) {
+          const match = String(it.id || "").match(/(\d+)$/);
+          if (match) {
+            const n = parseInt(match[1], 10);
+            if (n > maxNum) maxNum = n;
+          }
+        }
+        return "INV-" + String(maxNum + 1).padStart(3, "0");
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2300);
+      }
+
+      function openConfirm(title, msg, okLabel, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = msg;
+        confirmOk.textContent = okLabel || "Confirmar";
+        confirmCallback = onConfirm;
+        confirmModal.classList.remove("hidden");
+      }
+
+      function closeConfirm() {
+        confirmModal.classList.add("hidden");
+        confirmCallback = null;
+      }
+
+      confirmCancel.addEventListener("click", closeConfirm);
+      confirmModal.addEventListener("click", (e) => {
+        if (e.target === confirmModal) closeConfirm();
+      });
+      confirmOk.addEventListener("click", () => {
+        const fn = confirmCallback;
+        closeConfirm();
+        if (typeof fn === "function") fn();
+      });
+
+      // Photo compression
+      function handleImageFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 640;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+              formPhotoData = canvas.toDataURL("image/jpeg", 0.72);
+            } catch (err) {
+              formPhotoData = ev.target.result;
+            }
+            updatePhotoUI();
+          };
+          img.onerror = function () {
+            showToast("No se pudo leer la imagen.");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function updatePhotoUI() {
+        if (formPhotoData) {
+          photoPreview.src = formPhotoData;
+          photoPreview.classList.remove("hidden");
+          photoPlaceholder.classList.add("hidden");
+          photoOverlay.classList.remove("hidden");
+          photoBox.classList.add("has-photo");
+        } else {
+          photoPreview.removeAttribute("src");
+          photoPreview.classList.add("hidden");
+          photoPlaceholder.classList.remove("hidden");
+          photoOverlay.classList.add("hidden");
+          photoBox.classList.remove("has-photo");
+        }
+      }
+
+      photoBox.addEventListener("click", (e) => {
+        if (e.target.closest("#photoOverlay")) return;
+        inputCamera.value = "";
+        inputCamera.click();
+      });
+      photoBox.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          inputCamera.value = "";
+          inputCamera.click();
+        }
+      });
+      btnRetake.addEventListener("click", (e) => {
+        e.stopPropagation();
+        inputCamera.value = "";
+        inputCamera.click();
+      });
+      btnRemovePhoto.addEventListener("click", (e) => {
+        e.stopPropagation();
+        formPhotoData = "";
+        updatePhotoUI();
+      });
+      btnGallery.addEventListener("click", () => {
+        inputGallery.value = "";
+        inputGallery.click();
+      });
+      inputCamera.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+      });
+      inputGallery.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+      });
+
+      // Render category pills in form
+      function renderFormCategories() {
+        formCategoriesEl.innerHTML = CATEGORIES.map((cat) => {
+          const active = cat === formCategory ? " active" : "";
+          return `<button type="button" class="cat-pill${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
+        }).join("");
+      }
+
+      formCategoriesEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cat-pill");
+        if (!btn) return;
+        formCategory = btn.dataset.cat;
+        renderFormCategories();
+      });
+
+      // Status buttons in form
+      function updateFormStatusUI() {
+        formStatusesEl.querySelectorAll(".status-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.status === formStatus);
+        });
+      }
+
+      formStatusesEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".status-btn");
+        if (!btn) return;
+        formStatus = btn.dataset.status;
+        updateFormStatusUI();
+      });
+
+      // Quantity stepper in form
+      function syncQtyUnit() {
+        const val = parseInt(inputQty.value, 10);
+        const safe = isNaN(val) || val < 0 ? 0 : val;
+        qtyUnit.textContent = safe === 1 ? "pza" : "pzas";
+      }
+
+      qtyMinus.addEventListener("click", () => {
+        const current = parseInt(inputQty.value, 10) || 0;
+        inputQty.value = Math.max(0, current - 1);
+        syncQtyUnit();
+      });
+
+      qtyPlus.addEventListener("click", () => {
+        const current = parseInt(inputQty.value, 10) || 0;
+        inputQty.value = Math.min(99999, current + 1);
+        syncQtyUnit();
+      });
+
+      inputQty.addEventListener("input", syncQtyUnit);
+      inputQty.addEventListener("blur", () => {
+        const val = parseInt(inputQty.value, 10);
+        inputQty.value = isNaN(val) || val < 0 ? 1 : Math.min(99999, val);
+        syncQtyUnit();
+      });
+
+      inputName.addEventListener("input", () => {
+        if (inputName.value.trim()) {
+          nameError.classList.add("hidden");
+          inputName.classList.remove("invalid");
+        }
+      });
+
+      // Switch views
+      function updateHeaderCount() {
+        headerCount.textContent = String(items.length);
+      }
+
+      function showFormView(itemToEdit) {
+        viewCatalog.classList.add("hidden");
+        viewForm.classList.remove("hidden");
+        btnToList.classList.remove("hidden");
+        btnToAdd.classList.add("hidden");
+        updateHeaderCount();
+
+        nameError.classList.add("hidden");
+        inputName.classList.remove("invalid");
+
+        if (itemToEdit) {
+          editingId = itemToEdit.id;
+          formTitle.textContent = "Editar pieza";
+          formSubtitle.textContent = `Registro ${itemToEdit.id} · ${itemToEdit.fecha}`;
+          inputName.value = itemToEdit.nombre || "";
+          formCategory = itemToEdit.categoria || CATEGORIES[0];
+          formStatus = itemToEdit.estado || "Bien";
+          inputQty.value = typeof itemToEdit.cantidad === "number" ? itemToEdit.cantidad : 1;
+          inputNotes.value = itemToEdit.notas || "";
+          formPhotoData = itemToEdit.foto || "";
+          addActions.classList.add("hidden");
+          editActions.classList.remove("hidden");
+          deleteWrap.classList.remove("hidden");
+          keepOptionWrap.classList.add("hidden");
+        } else {
+          editingId = null;
+          formTitle.textContent = "Agregar nueva pieza";
+          formSubtitle.textContent = "Captura rápida para iniciar el inventario de bodega";
+          addActions.classList.remove("hidden");
+          editActions.classList.add("hidden");
+          deleteWrap.classList.add("hidden");
+          keepOptionWrap.classList.remove("hidden");
+        }
+
+        renderFormCategories();
+        updateFormStatusUI();
+        updatePhotoUI();
+        syncQtyUnit();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetAddForm(keepPhotoAndName) {
+        if (!keepPhotoAndName) {
+          inputName.value = "";
+          formPhotoData = "";
+          inputNotes.value = "";
+          updatePhotoUI();
+        }
+        // Always keep selected formCategory for fast shelf-by-shelf counting
+        inputQty.value = 1;
+        syncQtyUnit();
+        nameError.classList.add("hidden");
+        inputName.classList.remove("invalid");
+      }
+
+      function showCatalogView() {
+        editingId = null;
+        viewForm.classList.add("hidden");
+        viewCatalog.classList.remove("hidden");
+        btnToList.classList.add("hidden");
+        btnToAdd.classList.remove("hidden");
+        updateHeaderCount();
+        renderFilterCategories();
+        renderCatalog();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Save logic
+      function validateAndBuild() {
+        const nombre = inputName.value.trim();
+        if (!nombre) {
+          nameError.classList.remove("hidden");
+          inputName.classList.add("invalid");
+          inputName.focus();
+          return null;
+        }
+        const rawQty = parseInt(inputQty.value, 10);
+        const cantidad = isNaN(rawQty) || rawQty < 0 ? 0 : Math.min(99999, rawQty);
+        return {
+          nombre,
+          categoria: formCategory,
+          estado: formStatus,
+          cantidad,
+          notas: inputNotes.value.trim(),
+          foto: formPhotoData
+        };
+      }
+
+      function handleSaveNew(stayOnForm) {
+        const data = validateAndBuild();
+        if (!data) return;
+
+        const newItem = {
+          id: nextId(),
+          fecha: getTodayISO(),
+          ...data
+        };
+        items.unshift(newItem);
+        const ok = saveItems(items);
+        if (!ok) {
+          // If quota exceeded with photo, try saving again warning user
+          items.shift();
+          return;
+        }
+        updateHeaderCount();
+
+        if (stayOnForm) {
+          const keep = chkKeepSame.checked;
+          resetAddForm(keep);
+          showToast(`Guardado: ${newItem.nombre} (${newItem.id})`);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          if (!keep) {
+            inputName.focus();
+          }
+        } else {
+          chkKeepSame.checked = false;
+          resetAddForm(false);
+          showToast(`Guardado: ${newItem.nombre}`);
+          showCatalogView();
+        }
+      }
+
+      function handleSaveEdit() {
+        if (!editingId) return;
+        const data = validateAndBuild();
+        if (!data) return;
+        const idx = items.findIndex((i) => i.id === editingId);
+        if (idx === -1) return;
+        const prev = items[idx];
+        items[idx] = { ...prev, ...data };
+        if (!saveItems(items)) {
+          items[idx] = prev;
+          return;
+        }
+        showToast("Cambios guardados");
+        showCatalogView();
+      }
+
+      btnSaveMore.addEventListener("click", () => handleSaveNew(true));
+      btnSaveExit.addEventListener("click", () => handleSaveNew(false));
+      btnSaveEdit.addEventListener("click", handleSaveEdit);
+      btnCancelEdit.addEventListener("click", () => showCatalogView());
+      itemForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (editingId) handleSaveEdit();
+        else handleSaveNew(true);
+      });
+
+      btnDeleteItem.addEventListener("click", () => {
+        if (!editingId) return;
+        const target = items.find((i) => i.id === editingId);
+        if (!target) return;
+        openConfirm(
+          "Eliminar pieza",
+          `¿Seguro que quieres borrar "${target.nombre}" (${target.estado}) del inventario?`,
+          "Eliminar",
+          () => {
+            items = items.filter((i) => i.id !== editingId);
+            saveItems(items);
+            showToast("Pieza eliminada");
+            showCatalogView();
+          }
+        );
+      });
+
+      // Header navigation
+      btnToList.addEventListener("click", () => showCatalogView());
+      btnToAdd.addEventListener("click", () => {
+        resetAddForm(false);
+        showFormView(null);
+      });
+      brandHome.addEventListener("click", () => {
+        if (viewCatalog.classList.contains("hidden")) showCatalogView();
+      });
+
+      // Catalog filters & rendering
+      function renderFilterCategories() {
+        const list = ["Todo", ...CATEGORIES];
+        filterCategoriesEl.innerHTML = list.map((cat) => {
+          const active = cat === activeFilterCat ? " active" : "";
+          return `<button type="button" class="cat-pill${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
+        }).join("");
+      }
+
+      filterCategoriesEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cat-pill");
+        if (!btn) return;
+        activeFilterCat = btn.dataset.cat;
+        renderFilterCategories();
+        renderCatalog();
+      });
+
+      filterStatusEl.addEventListener("change", () => {
+        activeFilterStatus = filterStatusEl.value;
+        renderCatalog();
+      });
+
+      searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value;
+        searchClear.classList.toggle("hidden", !searchQuery);
+        renderCatalog();
+      });
+
+      searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        searchQuery = "";
+        searchClear.classList.add("hidden");
+        renderCatalog();
+        searchInput.focus();
+      });
+
+      function getFilteredItems() {
+        const q = searchQuery.trim().toLowerCase();
+        return items.filter((it) => {
+          if (activeFilterCat !== "Todo" && it.categoria !== activeFilterCat) return false;
+          if (activeFilterStatus !== "Todos" && it.estado !== activeFilterStatus) return false;
+          if (q) {
+            const hay = `${it.nombre} ${it.categoria} ${it.notas} ${it.id}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderCatalog() {
+        const filtered = getFilteredItems();
+        const totalUnits = filtered.reduce((acc, it) => acc + (Number(it.cantidad) || 0), 0);
+        const regLabel = filtered.length === 1 ? "registro" : "registros";
+        const unitLabel = totalUnits === 1 ? "pza" : "pzas";
+        summaryText.innerHTML = `<strong>${filtered.length}</strong> ${regLabel} · <strong>${totalUnits}</strong> ${unitLabel}`;
+
+        btnClearAll.classList.toggle("hidden", items.length === 0);
+
+        if (filtered.length === 0) {
+          itemsGrid.innerHTML = "";
+          emptyState.classList.remove("hidden");
+          if (items.length === 0) {
+            emptyTitle.textContent = "Aún no hay piezas registradas";
+            emptyDesc.textContent = "Empieza capturando tu primera pieza desde la bodega, o carga unos ejemplos solo para probar cómo se ve la lista.";
+            btnLoadSamples.classList.remove("hidden");
+          } else {
+            emptyTitle.textContent = "Sin coincidencias";
+            emptyDesc.textContent = "No hay piezas que coincidan con ese filtro o búsqueda.";
+            btnLoadSamples.classList.add("hidden");
+          }
+          return;
+        }
+
+        emptyState.classList.add("hidden");
+        itemsGrid.innerHTML = filtered.map((it) => {
+          const qty = Number(it.cantidad) || 0;
+          const unit = qty === 1 ? "pza" : "pzas";
+          const imgHtml = it.foto
+            ? `<img src="${escapeHtml(it.foto)}" alt="${escapeHtml(it.nombre)}" loading="lazy">`
+            : `<div class="item-no-photo">
+                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                   <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                   <circle cx="12" cy="13" r="4"/>
+                 </svg>
+                 <span>Sin foto</span>
+               </div>`;
+          const noteHtml = it.notas
+            ? `<div class="item-notes" title="${escapeHtml(it.notas)}">${escapeHtml(it.notas)}</div>`
+            : "";
+
+          return `
+            <article class="item-card" data-id="${escapeHtml(it.id)}">
+              <div class="item-photo-wrap js-edit">${imgHtml}</div>
+              <div class="item-info js-edit">
+                <div class="item-text">
+                  <div class="item-name">${escapeHtml(it.nombre)}</div>
+                  <div class="item-cat">${escapeHtml(it.categoria)}</div>
+                </div>
+                <span class="status-badge ${escapeHtml(it.estado)}">${escapeHtml(it.estado)}</span>
+              </div>
+              ${noteHtml}
+              <div class="card-stepper">
+                <button type="button" class="mini-step-btn js-dec" aria-label="Restar una pieza">−</button>
+                <span class="mini-step-val">${qty} ${unit}</span>
+                <button type="button" class="mini-step-btn js-inc" aria-label="Sumar una pieza">+</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // Grid event delegation
+      itemsGrid.addEventListener("click", (e) => {
+        const card = e.target.closest(".item-card");
+        if (!card) return;
+        const id = card.dataset.id;
+        const idx = items.findIndex((i) => i.id === id);
+        if (idx === -1) return;
+
+        if (e.target.closest(".js-dec")) {
+          const next = Math.max(0, (Number(items[idx].cantidad) || 0) - 1);
+          items[idx].cantidad = next;
+          saveItems(items);
+          renderCatalog();
+          return;
+        }
+        if (e.target.closest(".js-inc")) {
+          const next = Math.min(99999, (Number(items[idx].cantidad) || 0) + 1);
+          items[idx].cantidad = next;
+          saveItems(items);
+          renderCatalog();
+          return;
+        }
+        if (e.target.closest(".js-edit")) {
+          showFormView(items[idx]);
+        }
+      });
+
+      // Empty state buttons
+      btnEmptyAdd.addEventListener("click", () => {
+        resetAddForm(false);
+        showFormView(null);
+      });
+
+      btnLoadSamples.addEventListener("click", () => {
+        items = buildSamples();
+        saveItems(items);
+        updateHeaderCount();
+        activeFilterCat = "Todo";
+        activeFilterStatus = "Todos";
+        filterStatusEl.value = "Todos";
+        searchInput.value = "";
+        searchQuery = "";
+        searchClear.classList.add("hidden");
+        renderFilterCategories();
+        renderCatalog();
+        showToast("6 ejemplos cargados para prueba");
+      });
+
+      btnClearAll.addEventListener("click", () => {
+        if (!items.length) return;
+        openConfirm(
+          "Vaciar inventario",
+          `¿Seguro que quieres borrar los ${items.length} registros guardados en este dispositivo?`,
+          "Vaciar todo",
+          () => {
+            items = [];
+            saveItems(items);
+            updateHeaderCount();
+            renderCatalog();
+            showToast("Inventario vaciado");
+          }
+        );
+      });
+
+      // Export CSV (UTF-8 BOM so Excel / Google Sheets read accents cleanly)
+      function csvEscape(value) {
+        const str = String(value == null ? "" : value).replace(/\r?\n/g, " ");
+        if (/[",;]/.test(str)) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      }
+
+      btnExportCsv.addEventListener("click", () => {
+        if (!items.length) {
+          showToast("No hay piezas para exportar");
+          return;
+        }
+        const headers = ["ID", "Fecha", "Nombre", "Categoría", "Estado", "Cantidad", "Notas", "Tiene foto"];
+        const rows = items.map((it) => [
+          it.id,
+          it.fecha,
+          it.nombre,
+          it.categoria,
+          it.estado,
+          it.cantidad,
+          it.notas || "",
+          it.foto ? "Sí" : "No"
+        ].map(csvEscape).join(","));
+        const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `inventario_bodega_${getTodayISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Archivo CSV descargado");
+      });
+
+      // ===== Sincronización con Google Drive =====
+      const API_URL = "https://script.google.com/macros/s/AKfycbzW9fprDgi_4ZvZbdspWEH_aQt5crDbb9Jri9ymDUmrh3NV088fq4pHHNe53vn8YvxeFg/exec";
+      const conectado = API_URL.indexOf("https://") === 0;
+      const firmas = new Map();
+      let borrados = [], enviando = false, clave = "";
+
+      function leer(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+      function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function firma(it) { return JSON.stringify([it.nombre, it.categoria, it.estado, it.cantidad, it.notas, it.foto]); }
+      function nuevoUid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+      function marcarCambios(list) {
+        const vivos = new Set();
+        list.forEach((it) => {
+          if (!it.uid) it.uid = nuevoUid();
+          vivos.add(it.uid);
+          const f = firma(it);
+          if (firmas.get(it.uid) !== f) { it.pend = true; firmas.set(it.uid, f); }
+        });
+        firmas.forEach((f, uid) => {
+          if (!vivos.has(uid)) { borrados.push(uid); firmas.delete(uid); }
+        });
+        guardar("pozo_borrados", JSON.stringify(borrados));
+        setTimeout(sincronizar, 300);
+      }
+
+      function estado(txt, color) {
+        const el = document.getElementById("syncEstado");
+        el.textContent = txt;
+        el.style.background = color;
+      }
+
+      async function llamar(extra) {
+        const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ clave, ...extra }) });
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error);
+        return d.items;
+      }
+
+      function mezclar(remotos) {
+        const locales = new Map(items.map((i) => [i.uid, i]));
+        const enNube = new Set(remotos.map((r) => r.uid));
+        const nuevos = items.filter((i) => i.pend && !enNube.has(i.uid));
+        items = nuevos.concat(remotos.filter((r) => !borrados.includes(r.uid)).map((r) => {
+          const l = locales.get(r.uid);
+          if (l && l.pend) return l;
+          if (l && editingId === l.id) editingId = r.id;
+          firmas.set(r.uid, firma(r));
+          return r;
+        }));
+        firmas.forEach((f, uid) => { if (!items.some((i) => i.uid === uid)) firmas.delete(uid); });
+      }
+
+      async function sincronizar() {
+        if (!conectado || enviando) return;
+        enviando = true;
+        estado("⏳ Guardando en Drive…", "#fef3c7");
+        try {
+          while (borrados.length) {
+            await llamar({ borrar: borrados[0] });
+            borrados.shift();
+            guardar("pozo_borrados", JSON.stringify(borrados));
+          }
+          let remotos = null;
+          for (const it of items.filter((i) => i.pend)) {
+            const antes = firma(it);
+            remotos = await llamar({ item: it });
+            const r = remotos.find((x) => x.uid === it.uid);
+            const actual = items.find((x) => x.uid === it.uid);
+            if (r && actual && firma(actual) === antes) {
+              if (editingId === actual.id) editingId = r.id;
+              Object.assign(actual, r);
+              delete actual.pend;
+              firmas.set(r.uid, firma(actual));
+            }
+          }
+          mezclar(remotos && !borrados.length ? remotos : await llamar({}));
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+          updateHeaderCount();
+          if (!viewCatalog.classList.contains("hidden")) renderCatalog();
+          const faltan = items.filter((i) => i.pend).length + borrados.length;
+          estado(faltan ? "⏳ Faltan " + faltan + " por subir" : "✅ Todo guardado en Drive", faltan ? "#fef3c7" : "#dcfce7");
+          if (faltan) setTimeout(sincronizar, 2000);
+        } catch (e) {
+          if (e.message === "clave") estado("🔑 Clave incorrecta. Toca aquí", "#fee2e2");
+          else estado("📵 Sin conexión: guardado en el teléfono. Toca para reintentar", "#fee2e2");
+        } finally {
+          enviando = false;
+        }
+      }
+
+      function iniciarSync() {
+        const barra = document.getElementById("syncEstado");
+        if (!conectado) { barra.textContent = "⚠️ Drive sin configurar: solo se guarda en este teléfono"; return; }
+        btnClearAll.style.display = "none";
+        btnLoadSamples.style.display = "none";
+        const enLink = new URLSearchParams(location.hash.slice(1)).get("clave");
+        if (enLink) guardar("pozo_clave", enLink);
+        clave = enLink || leer("pozo_clave");
+        if (!clave) { clave = prompt("Escribe la clave del comité") || ""; guardar("pozo_clave", clave); }
+        try { borrados = JSON.parse(leer("pozo_borrados") || "[]"); } catch (e) {}
+        items.forEach((i) => {
+          if (!i.uid) { i.uid = nuevoUid(); i.pend = true; }
+          firmas.set(i.uid, firma(i));
+        });
+        items = items.filter((i) => !(i.foto || "").startsWith("data:image/svg"));
+        barra.addEventListener("click", () => {
+          if (barra.textContent.startsWith("🔑")) {
+            clave = prompt("Escribe la clave del comité") || clave;
+            guardar("pozo_clave", clave);
+          }
+          sincronizar();
+        });
+        window.addEventListener("online", sincronizar);
+        setInterval(() => { if (!document.hidden) sincronizar(); }, 30000);
+        sincronizar();
+      }
+
+      // Exportar reporte con fotografías
+      document.getElementById("btnExportFotos").addEventListener("click", () => {
+        if (!items.length) { showToast("No hay piezas para exportar"); return; }
+        const filas = items.map((i) => `<tr><td>${i.foto ? `<img src="${escapeHtml(i.foto)}" width="160">` : "Sin foto"}</td><td>${escapeHtml(i.id)}<br><b>${escapeHtml(i.nombre)}</b><br>${escapeHtml(i.categoria)}, ${escapeHtml(i.estado)}<br>Cantidad: ${Number(i.cantidad) || 0}<br>${escapeHtml(i.notas)}</td></tr>`).join("");
+        const doc = `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font-family:sans-serif}table{border-collapse:collapse}td{border:1px solid #ccc;padding:8px;vertical-align:top}tr{break-inside:avoid}</style><h2>Inventario Comité de Pozo (${getTodayISO()})</h2><table>${filas}</table>`;
+        const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `inventario_con_fotos_${getTodayISO()}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // Init: Start directly on "Agregar nueva pieza" if empty, or show catalog if already has items
+      iniciarSync();
+      updateHeaderCount();
+      renderFormCategories();
+      renderFilterCategories();
+      if (items.length === 0) {
+        showFormView(null);
+      } else {
+        showCatalogView();
+      }
+    })();
+  </script>
+</body>
+</html>
