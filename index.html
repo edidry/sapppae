@@ -402,6 +402,26 @@
       box-shadow: 0 2px 6px rgba(22, 119, 229, 0.28);
     }
 
+    .cat-pill-add {
+      border: 1.5px dashed var(--primary);
+      border-radius: var(--radius-pill);
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .cat-pill-add:active {
+      transform: scale(0.96);
+    }
+
+    .cat-pill-add:hover {
+      background: #d8e9fd;
+    }
+
     /* Status buttons */
     .status-group {
       display: grid;
@@ -522,28 +542,6 @@
       font-size: 1rem;
       font-weight: 700;
       color: var(--text-muted);
-    }
-
-    .keep-option {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: #475569;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .keep-option input {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      flex-shrink: 0;
     }
 
     /* Form action buttons */
@@ -956,7 +954,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 20px;
+      bottom: 64px;
       transform: translateX(-50%) translateY(90px);
       background: #0f172a;
       color: #fff;
@@ -1034,6 +1032,96 @@
       padding: 11px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-modal-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-modal-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-modal-success {
+      width: 100%;
+      background: var(--nuevo-solid);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .saved-card {
+      text-align: center;
+      padding: 26px 22px 22px;
+      max-width: 340px;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .saved-check {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--nuevo-soft);
+      color: var(--nuevo-solid);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+
+    .saved-card h3 {
+      font-size: 1.32rem;
+      color: #0f172a;
+      margin: 0 0 8px;
+    }
+
+    .saved-detail {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .saved-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .saved-sync-pill {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: #fef3c7;
+      color: #92400e;
+      margin-bottom: 16px;
+    }
+
+    .saved-sync-pill.done {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .saved-sync-pill.offline {
+      background: #fee2e2;
+      color: #991b1b;
     }
 
     .preview-note {
@@ -1231,10 +1319,7 @@
                 <textarea id="inputNotes" class="textarea-input" placeholder="Detalle opcional (medida, marca, ubicación o condición)" maxlength="240"></textarea>
               </div>
 
-              <label class="keep-option" id="keepOptionWrap">
-                <input type="checkbox" id="chkKeepSame">
-                <span>Mantener foto y nombre al guardar (útil si tienes piezas iguales en otro estado)</span>
-              </label>
+
             </div>
           </div>
 
@@ -1345,16 +1430,100 @@
     </div>
   </div>
 
+  <!-- Saved Success Modal -->
+  <div class="modal-backdrop hidden" id="savedModal" role="dialog" aria-modal="true" aria-labelledby="savedTitle">
+    <div class="modal-card saved-card">
+      <div class="saved-check">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h3 id="savedTitle">¡Guardado correctamente!</h3>
+      <div class="saved-detail" id="savedItemName"></div>
+      <div class="saved-meta" id="savedItemMeta"></div>
+      <div class="saved-sync-pill" id="savedSyncPill">⏳ Enviando a Google Drive…</div>
+      <button type="button" class="btn-modal-success" id="savedOkBtn">Listo</button>
+    </div>
+  </div>
+
+  <!-- Add New Category Modal -->
+  <div class="modal-backdrop hidden" id="catModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <div class="modal-card">
+      <h3 id="catModalTitle">Nueva categoría</h3>
+      <p style="margin-bottom:12px;">Escribe el nombre de la categoría que quieres agregar. Se guardará para futuras piezas.</p>
+      <input type="text" id="inputNewCat" class="text-input" placeholder="Ej. Eléctrico, Válvulas, Bombas..." maxlength="40" autocomplete="off">
+      <div class="field-error hidden" id="catModalError" style="margin-top:6px;">Escribe un nombre válido</div>
+      <div class="modal-actions" style="margin-top:16px;">
+        <button type="button" class="btn-modal-cancel" id="catModalCancel">Cancelar</button>
+        <button type="button" class="btn-modal-primary" id="catModalSave">Agregar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = "inventario_bodega_pozo_v1";
-      const CATEGORIES = [
+      const CATS_KEY = "pozo_categorias_v1";
+      const DEFAULT_CATEGORIES = [
         "Herramienta pesada",
         "Mantenimiento",
         "Medidores",
         "Tuberías",
         "Consumibles"
       ];
+
+      function loadCategories() {
+        const list = DEFAULT_CATEGORIES.slice();
+        try {
+          const saved = JSON.parse(window.localStorage.getItem(CATS_KEY) || "[]");
+          if (Array.isArray(saved)) {
+            saved.forEach((c) => {
+              const clean = String(c || "").trim().replace(/\s+/g, " ");
+              if (clean && !list.some((x) => x.toLowerCase() === clean.toLowerCase())) {
+                list.push(clean);
+              }
+            });
+          }
+        } catch (err) {}
+        return list;
+      }
+
+      function saveCategories() {
+        try {
+          const custom = CATEGORIES.filter(
+            (c) => !DEFAULT_CATEGORIES.some((d) => d.toLowerCase() === c.toLowerCase())
+          );
+          window.localStorage.setItem(CATS_KEY, JSON.stringify(custom));
+        } catch (err) {}
+      }
+
+      const CATEGORIES = loadCategories();
+
+      function ensureCategory(name) {
+        const clean = String(name || "").trim().replace(/\s+/g, " ");
+        if (!clean) return null;
+        const found = CATEGORIES.find((x) => x.toLowerCase() === clean.toLowerCase());
+        if (found) return found;
+        CATEGORIES.push(clean);
+        saveCategories();
+        return clean;
+      }
+
+      function syncCategoriesFromItems(list) {
+        let added = false;
+        list.forEach((it) => {
+          const clean = String(it && it.categoria || "").trim().replace(/\s+/g, " ");
+          if (clean && !CATEGORIES.some((x) => x.toLowerCase() === clean.toLowerCase())) {
+            CATEGORIES.push(clean);
+            added = true;
+          }
+        });
+        if (added) {
+          saveCategories();
+          renderFormCategories();
+          renderFilterCategories();
+        }
+      }
 
       // Safe storage helper (works even if phone viewer restricts localStorage)
       let memoryStore = null;
@@ -1506,8 +1675,7 @@
       const qtyMinus = document.getElementById("qtyMinus");
       const qtyPlus = document.getElementById("qtyPlus");
       const inputNotes = document.getElementById("inputNotes");
-      const keepOptionWrap = document.getElementById("keepOptionWrap");
-      const chkKeepSame = document.getElementById("chkKeepSame");
+
 
       const addActions = document.getElementById("addActions");
       const btnSaveExit = document.getElementById("btnSaveExit");
@@ -1538,6 +1706,20 @@
       const confirmMessage = document.getElementById("confirmMessage");
       const confirmCancel = document.getElementById("confirmCancel");
       const confirmOk = document.getElementById("confirmOk");
+
+      const savedModal = document.getElementById("savedModal");
+      const savedTitle = document.getElementById("savedTitle");
+      const savedItemName = document.getElementById("savedItemName");
+      const savedItemMeta = document.getElementById("savedItemMeta");
+      const savedSyncPill = document.getElementById("savedSyncPill");
+      const savedOkBtn = document.getElementById("savedOkBtn");
+      let savedTimer = null;
+
+      const catModal = document.getElementById("catModal");
+      const inputNewCat = document.getElementById("inputNewCat");
+      const catModalError = document.getElementById("catModalError");
+      const catModalCancel = document.getElementById("catModalCancel");
+      const catModalSave = document.getElementById("catModalSave");
 
       // Utilities
       function escapeHtml(str) {
@@ -1599,6 +1781,89 @@
         const fn = confirmCallback;
         closeConfirm();
         if (typeof fn === "function") fn();
+      });
+
+      function closeSavedModal() {
+        clearTimeout(savedTimer);
+        savedModal.classList.add("hidden");
+      }
+
+      function showSavedModal(title, itemObj, subtitleMeta) {
+        savedTitle.textContent = title || "¡Guardado correctamente!";
+        savedItemName.textContent = itemObj.nombre || "";
+        const qty = Number(itemObj.cantidad) || 0;
+        const unit = qty === 1 ? "pza" : "pzas";
+        savedItemMeta.textContent = subtitleMeta || `${qty} ${unit} · ${itemObj.categoria} · ${itemObj.estado}`;
+        if (conectado) {
+          savedSyncPill.textContent = "⏳ Guardando en Google Drive…";
+          savedSyncPill.className = "saved-sync-pill";
+        } else {
+          savedSyncPill.textContent = "Guardado en este teléfono";
+          savedSyncPill.className = "saved-sync-pill done";
+        }
+        savedModal.classList.remove("hidden");
+        clearTimeout(savedTimer);
+        savedTimer = setTimeout(closeSavedModal, 2400);
+      }
+
+      savedOkBtn.addEventListener("click", closeSavedModal);
+      savedModal.addEventListener("click", (e) => {
+        if (e.target === savedModal) closeSavedModal();
+      });
+
+      function openCatModal() {
+        inputNewCat.value = "";
+        catModalError.classList.add("hidden");
+        inputNewCat.classList.remove("invalid");
+        catModal.classList.remove("hidden");
+        setTimeout(() => inputNewCat.focus(), 60);
+      }
+
+      function closeCatModal() {
+        catModal.classList.add("hidden");
+      }
+
+      function submitNewCat() {
+        const raw = inputNewCat.value.trim().replace(/\s+/g, " ");
+        if (!raw) {
+          catModalError.classList.remove("hidden");
+          inputNewCat.classList.add("invalid");
+          inputNewCat.focus();
+          return;
+        }
+        const existing = CATEGORIES.find((x) => x.toLowerCase() === raw.toLowerCase());
+        if (existing) {
+          formCategory = existing;
+          renderFormCategories();
+          closeCatModal();
+          showToast(`"${existing}" ya existía (seleccionada)`);
+          return;
+        }
+        CATEGORIES.push(raw);
+        saveCategories();
+        formCategory = raw;
+        renderFormCategories();
+        renderFilterCategories();
+        closeCatModal();
+        showToast(`Categoría agregada: ${raw}`);
+      }
+
+      catModalCancel.addEventListener("click", closeCatModal);
+      catModalSave.addEventListener("click", submitNewCat);
+      catModal.addEventListener("click", (e) => {
+        if (e.target === catModal) closeCatModal();
+      });
+      inputNewCat.addEventListener("input", () => {
+        if (inputNewCat.value.trim()) {
+          catModalError.classList.add("hidden");
+          inputNewCat.classList.remove("invalid");
+        }
+      });
+      inputNewCat.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitNewCat();
+        }
       });
 
       // Photo compression
@@ -1689,15 +1954,20 @@
         if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
       });
 
-      // Render category pills in form
+      // Render category pills in form (+ Nueva button)
       function renderFormCategories() {
-        formCategoriesEl.innerHTML = CATEGORIES.map((cat) => {
+        const pills = CATEGORIES.map((cat) => {
           const active = cat === formCategory ? " active" : "";
           return `<button type="button" class="cat-pill${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
         }).join("");
+        formCategoriesEl.innerHTML = pills + `<button type="button" class="cat-pill-add" id="btnAddCat">+ Nueva</button>`;
       }
 
       formCategoriesEl.addEventListener("click", (e) => {
+        if (e.target.closest("#btnAddCat")) {
+          openCatModal();
+          return;
+        }
         const btn = e.target.closest(".cat-pill");
         if (!btn) return;
         formCategory = btn.dataset.cat;
@@ -1737,6 +2007,11 @@
         syncQtyUnit();
       });
 
+      inputQty.addEventListener("focus", () => {
+        setTimeout(() => {
+          try { inputQty.select(); } catch (e) {}
+        }, 0);
+      });
       inputQty.addEventListener("input", syncQtyUnit);
       inputQty.addEventListener("blur", () => {
         const val = parseInt(inputQty.value, 10);
@@ -1771,7 +2046,7 @@
           formTitle.textContent = "Editar pieza";
           formSubtitle.textContent = `Registro ${itemToEdit.id} · ${itemToEdit.fecha}`;
           inputName.value = itemToEdit.nombre || "";
-          formCategory = itemToEdit.categoria || CATEGORIES[0];
+          formCategory = ensureCategory(itemToEdit.categoria) || CATEGORIES[0];
           formStatus = itemToEdit.estado || "Bien";
           inputQty.value = typeof itemToEdit.cantidad === "number" ? itemToEdit.cantidad : 1;
           inputNotes.value = itemToEdit.notas || "";
@@ -1779,7 +2054,6 @@
           addActions.classList.add("hidden");
           editActions.classList.remove("hidden");
           deleteWrap.classList.remove("hidden");
-          keepOptionWrap.classList.add("hidden");
         } else {
           editingId = null;
           formTitle.textContent = "Agregar nueva pieza";
@@ -1787,7 +2061,6 @@
           addActions.classList.remove("hidden");
           editActions.classList.add("hidden");
           deleteWrap.classList.add("hidden");
-          keepOptionWrap.classList.remove("hidden");
         }
 
         renderFormCategories();
@@ -1797,14 +2070,14 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
-      function resetAddForm(keepPhotoAndName) {
-        if (!keepPhotoAndName) {
-          inputName.value = "";
-          formPhotoData = "";
-          inputNotes.value = "";
-          updatePhotoUI();
-        }
-        // Always keep selected formCategory for fast shelf-by-shelf counting
+      function resetAddForm() {
+        inputName.value = "";
+        formPhotoData = "";
+        inputNotes.value = "";
+        inputCamera.value = "";
+        inputGallery.value = "";
+        updatePhotoUI();
+        // Keep selected formCategory for faster counting of similar shelves
         inputQty.value = 1;
         syncQtyUnit();
         nameError.classList.add("hidden");
@@ -1862,19 +2135,13 @@
         }
         updateHeaderCount();
 
+        resetAddForm();
         if (stayOnForm) {
-          const keep = chkKeepSame.checked;
-          resetAddForm(keep);
-          showToast(`Guardado: ${newItem.nombre} (${newItem.id})`);
           window.scrollTo({ top: 0, behavior: "smooth" });
-          if (!keep) {
-            inputName.focus();
-          }
+          showSavedModal("¡Guardado correctamente!", newItem);
         } else {
-          chkKeepSame.checked = false;
-          resetAddForm(false);
-          showToast(`Guardado: ${newItem.nombre}`);
           showCatalogView();
+          showSavedModal("¡Guardado correctamente!", newItem);
         }
       }
 
@@ -1890,8 +2157,8 @@
           items[idx] = prev;
           return;
         }
-        showToast("Cambios guardados");
         showCatalogView();
+        showSavedModal("¡Cambios guardados!", items[idx]);
       }
 
       btnSaveMore.addEventListener("click", () => handleSaveNew(true));
@@ -1924,7 +2191,7 @@
       // Header navigation
       btnToList.addEventListener("click", () => showCatalogView());
       btnToAdd.addEventListener("click", () => {
-        resetAddForm(false);
+        resetAddForm();
         showFormView(null);
       });
       brandHome.addEventListener("click", () => {
@@ -2071,7 +2338,7 @@
 
       // Empty state buttons
       btnEmptyAdd.addEventListener("click", () => {
-        resetAddForm(false);
+        resetAddForm();
         showFormView(null);
       });
 
@@ -2167,7 +2434,7 @@
           if (!vivos.has(uid)) { borrados.push(uid); firmas.delete(uid); }
         });
         guardar("pozo_borrados", JSON.stringify(borrados));
-        setTimeout(sincronizar, 300);
+        setTimeout(() => sincronizar(false), 300);
       }
 
       function estado(txt, color) {
@@ -2195,12 +2462,16 @@
           return r;
         }));
         firmas.forEach((f, uid) => { if (!items.some((i) => i.uid === uid)) firmas.delete(uid); });
+        syncCategoriesFromItems(items);
       }
 
-      async function sincronizar() {
+      async function sincronizar(silencioso) {
         if (!conectado || enviando) return;
+        const hayPendientes = items.some((i) => i.pend) || borrados.length > 0;
         enviando = true;
-        estado("⏳ Guardando en Drive…", "#fef3c7");
+        if (hayPendientes || !silencioso) {
+          estado(hayPendientes ? "⏳ Guardando en Drive…" : "🔄 Actualizando lista…", "#fef3c7");
+        }
         try {
           while (borrados.length) {
             await llamar({ borrar: borrados[0] });
@@ -2226,10 +2497,23 @@
           if (!viewCatalog.classList.contains("hidden")) renderCatalog();
           const faltan = items.filter((i) => i.pend).length + borrados.length;
           estado(faltan ? "⏳ Faltan " + faltan + " por subir" : "✅ Todo guardado en Drive", faltan ? "#fef3c7" : "#dcfce7");
-          if (faltan) setTimeout(sincronizar, 2000);
+          if (!savedModal.classList.contains("hidden") && !faltan) {
+            savedSyncPill.textContent = "✅ Ya quedó en Google Drive";
+            savedSyncPill.className = "saved-sync-pill done";
+          }
+          if (faltan) setTimeout(() => sincronizar(false), 2000);
         } catch (e) {
-          if (e.message === "clave") estado("🔑 Clave incorrecta. Toca aquí", "#fee2e2");
-          else estado("📵 Sin conexión: guardado en el teléfono. Toca para reintentar", "#fee2e2");
+          if (e.message === "clave") {
+            estado("🔑 Clave incorrecta. Toca aquí", "#fee2e2");
+          } else if (hayPendientes || !silencioso) {
+            estado("📵 Sin conexión: guardado en el teléfono. Toca para reintentar", "#fee2e2");
+            if (!savedModal.classList.contains("hidden")) {
+              savedSyncPill.textContent = "Guardado en el teléfono (subirá al volver señal)";
+              savedSyncPill.className = "saved-sync-pill offline";
+            }
+          } else {
+            estado("⚠️ Reintentando conexión… (todo lo anterior está guardado)", "#fef3c7");
+          }
         } finally {
           enviando = false;
         }
@@ -2257,9 +2541,9 @@
           }
           sincronizar();
         });
-        window.addEventListener("online", sincronizar);
-        setInterval(() => { if (!document.hidden) sincronizar(); }, 30000);
-        sincronizar();
+        window.addEventListener("online", () => sincronizar(false));
+        setInterval(() => { if (!document.hidden) sincronizar(true); }, 30000);
+        sincronizar(false);
       }
 
       // Exportar reporte con fotografías
@@ -2278,6 +2562,7 @@
       });
 
       // Init: Start directly on "Agregar nueva pieza" if empty, or show catalog if already has items
+      syncCategoriesFromItems(items);
       iniciarSync();
       updateHeaderCount();
       renderFormCategories();
